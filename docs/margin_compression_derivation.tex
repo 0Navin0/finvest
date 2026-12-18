@@ -1,0 +1,134 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{hyperref}
+
+\title{Margin Compression Valuation Calculator\\Conceptual Derivation}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Purpose of the model}
+
+This calculator describes a margin-compression scenario for a chip maker. The
+company continues to sell the same number of chips and incurs the same cost to
+manufacture each chip, but the selling price changes enough to move gross margin
+from an initial level to a projected level. The objective is to translate that
+margin change into:
+\begin{enumerate}
+    \item the percentage change in revenue;
+    \item the percentage change in operating profit;
+    \item the projected P/E at the current share price; and
+    \item a simulated future share-price change at a chosen future target P/E.
+\end{enumerate}
+
+The implementation of this model is the Python function
+\texttt{calculate\_margin\_compression} in
+\texttt{forward\_pe\_calculator.py}.
+
+\section{Assumptions and notation}
+
+Let $q$ be the number of chips sold per period and $c$ the manufacturing cost
+per chip. Both $q$ and $c$ are held fixed. Let $m_0$ be the initial gross-margin
+fraction and $m_1$ the projected gross-margin fraction; for example, 87\% is
+written as $m_0=0.87$. Let $p_0$ and $p_1$ denote selling price per chip before
+and after the margin change.
+
+Revenue, production cost, and gross profit in either state $i \in \{0,1\}$ are
+\begin{align}
+    R_i &= q p_i, \\
+    C_i &= q c, \\
+    GP_i &= R_i-C_i.
+\end{align}
+
+The model assumes operating profit equals gross profit:
+\begin{equation}
+    OP_i=GP_i.
+\end{equation}
+It therefore excludes R\&D, SG\&A, interest, tax, and all other items between
+gross profit and earnings. Those exclusions make this a scenario comparison,
+not a full financial forecast.
+
+\section{From margin to revenue}
+
+Gross margin is defined by
+\begin{equation}
+    m_i=\frac{R_i-C_i}{R_i}=1-\frac{c}{p_i}.
+\end{equation}
+Solving for the selling price gives
+\begin{equation}
+    p_i=\frac{c}{1-m_i}.
+\end{equation}
+Substituting into revenue gives
+\begin{equation}
+    R_i=q\frac{c}{1-m_i}.
+\end{equation}
+The unknown scale $qc$ appears in both states and cancels in the revenue ratio:
+\begin{equation}
+    \frac{R_1}{R_0}=\frac{1-m_0}{1-m_1}.
+\end{equation}
+Thus the revenue percentage change is
+\begin{equation}
+    \Delta R\% = \left(\frac{1-m_0}{1-m_1}-1\right)\times100.
+\end{equation}
+
+\section{From margin to operating profit}
+
+Because operating profit equals gross profit in this model,
+\begin{equation}
+    OP_i=R_i m_i=q c\frac{m_i}{1-m_i}.
+\end{equation}
+Again, $qc$ cancels when comparing the two states:
+\begin{equation}
+    f_{OP}=\frac{OP_1}{OP_0}
+    =\frac{m_1}{1-m_1}\frac{1-m_0}{m_0}.
+\end{equation}
+The operating-profit percentage change is consequently
+\begin{equation}
+    \Delta OP\%=(f_{OP}-1)\times100.
+\end{equation}
+
+\section{Projected P/E at today's price}
+
+Let $S_0$ be the current share price, $E_0$ current earnings per share, and
+$PE_0=S_0/E_0$ the current P/E. With a constant share count and the model's
+profit assumption, earnings change by the same factor as operating profit:
+\begin{equation}
+    E_1=f_{OP}E_0.
+\end{equation}
+The projected P/E keeps the share price at $S_0$ while replacing current
+earnings with projected earnings:
+\begin{equation}
+    PE_{\mathrm{projected}}=\frac{S_0}{E_1}
+    =\frac{PE_0}{f_{OP}}.
+\end{equation}
+
+\section{Future valuation and simulated price change}
+
+Let $PE_{\mathrm{target}}$ be the future target P/E chosen by the user. The
+simulated future price is
+\begin{equation}
+    S_1=PE_{\mathrm{target}}E_1.
+\end{equation}
+Relative to today's share price, the future-price ratio becomes
+\begin{equation}
+    \frac{S_1}{S_0}
+    =\frac{PE_{\mathrm{target}}}{PE_{\mathrm{projected}}}
+    =\frac{PE_{\mathrm{target}}f_{OP}}{PE_0}.
+\end{equation}
+The simulated price change is therefore
+\begin{equation}
+    \Delta S\%=
+    \left(\frac{PE_{\mathrm{target}}}{PE_{\mathrm{projected}}}-1\right)\times100.
+\end{equation}
+
+The current implementation uses $PE_{\mathrm{target}}=20$ by default. It
+labels the scenario \texttt{buy} when $\Delta S\%$ is at least the user-selected
+margin of safety (10\% by default); otherwise it labels it \texttt{sell}. This
+is a simple screening rule, not a recommendation or a prediction.
+
+\end{document}
