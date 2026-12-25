@@ -1,0 +1,219 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+
+\title{Micron FY2027 Valuation Scenarios\\Evidence, Segment Context, and Portfolio Framework}
+\author{}
+\date{Prepared December 24, 2026}
+
+\begin{document}
+\maketitle
+
+\section{Decision-useful summary}
+
+This report evaluates Micron Technology (MU) with the repository's
+\path{analyze_margin_compression} model. Percentage change is the primary price
+measure throughout; the stated current price of 760.19 is used only to show a
+secondary final-price equivalent. That price, the 7x trailing P/E, the 2.93\%
+portfolio weight, and the 16.89\% current total-portfolio gain are supplied by
+the user and are not independently verified market data.
+
+The strongest company evidence supports tight DRAM conditions through calendar
+2027--2028, but management specifically identifies weaker near-term NAND demand
+and external risks. The central modelling limitation is important: gross margin
+is treated as earnings margin by the calculator, while actual net earnings also
+depend on operating expenses, taxes, interest, buybacks, and accounting items.
+Consequently, model price outputs are sensitivity calculations, not price
+forecasts or investment advice.
+
+\section{Source hierarchy and measurement limits}
+
+Company filings and prepared remarks are used for reported results, segment
+revenue, management guidance, and stated risks. Consensus and analyst figures
+are secondary estimates, and republished broker research is labelled as such.
+Micron reports DRAM and NAND revenue but does not disclose a standalone HBM
+revenue line or product-level gross margins. HBM is a DRAM subset and must not
+be added to total DRAM revenue. ``Units sold'' is therefore represented by bit
+shipment growth where disclosed; it is not a count of chips.
+
+\section{Historical results and forecast reference frame}
+
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{0.11\linewidth}p{0.08\linewidth}p{0.10\linewidth}p{0.10\linewidth}p{0.20\linewidth}p{0.24\linewidth}@{}}
+\toprule
+Fiscal year & Revenue & YoY revenue & Gross margin & EPS / P-E reference & Volume information \\
+ & (\$bn) & change & & & \\
+\midrule
+FY2025A & 37.4 & 48.9\% & 39.8\% & GAAP EPS 7.59; 100.2x if 760.19 is divided by FY2025 EPS & No annual company unit count used \\
+FY2026A & 133.2 & 256.3\% & 80.7\% & GAAP EPS 74.33; 10.2x if 760.19 is divided by FY2026 EPS & DRAM ASP +180\%, bit shipments mid-20s (company-reported annual commentary) \\
+FY2027E & 278.1 & 108.8\% & 86.9\% & Consensus adjusted EPS 180.22; 4.2x forward P/E shown by source & DRAM industry bits: low-20s; NAND industry bits: low-to-mid-20s; Micron NAND below industry \\
+FY2028E & 315.3 & 13.4\% & Not publicly accessible in cited consensus table & Consensus adjusted EPS 204.56; 3.7x if 760.19 is divided by EPS & Company expects DRAM low-20s and NAND low-to-mid-20s industry bit growth; company demand above available supply \\
+\bottomrule
+\end{longtable}
+}
+
+FY2025--FY2026 actual revenue and gross margin come from Micron's FY2026 annual
+release. FY2027 consensus revenue, margin, and EPS come from the S\&P Global /
+TipRanks data displayed by StockAnalysis. FY2028 revenue and EPS are a
+third-party consensus citation; the implied P/E values in this table use the
+user-supplied 760.19, not historical fiscal-year-end prices. Mixing GAAP actual
+EPS with adjusted consensus EPS is a comparability limitation, not a claim that
+these are identical earnings measures.
+
+\begin{center}
+\begin{tabular}{lrl}
+\toprule
+Fiscal year & Revenue (\$bn) & Relative revenue bar \\
+\midrule
+FY2025A & 37.4 & \textcolor{blue!65!black}{\rule{0.7cm}{8pt}} \\
+FY2026A & 133.2 & \textcolor{blue!65!black}{\rule{2.5cm}{8pt}} \\
+FY2027E & 278.1 & \textcolor{blue!65!black}{\rule{5.2cm}{8pt}} \\
+FY2028E & 315.3 & \textcolor{blue!65!black}{\rule{5.9cm}{8pt}} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent\textit{Figure 1.} Expected revenue reference path. Bar lengths are scaled to FY2028E revenue. FY2025--FY2026 are actual; FY2027--FY2028 are consensus estimates, not company guidance.
+
+\section{DRAM, NAND, and HBM context}
+
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{0.16\linewidth}p{0.16\linewidth}p{0.16\linewidth}p{0.31\linewidth}@{}}
+\toprule
+Measure & Latest disclosed value & Margin information & Interpretation \\
+\midrule
+DRAM revenue & \$46.5bn, 73\% of FQ1 FY2027 revenue & Product gross margin not disclosed & FQ1 DRAM sales rose 17\% QoQ: approximately 10\% ASP growth plus mid-single-digit bit-shipment growth. \\
+NAND revenue & \$16.6bn, 26\% of FQ1 FY2027 revenue & Product gross margin not disclosed & FQ1 NAND sales rose 18\% QoQ: low-20\% ASP growth offset a low-single-digit bit-shipment decline. \\
+HBM & Not separately disclosed; subset of DRAM & Not separately disclosed & Management reports strong contracted HBM demand, but no standalone revenue or margin should be modelled from public disclosure. \\
+Consolidated company & \$63.6bn FQ1 FY2027 revenue & 87\% gross margin & Price increases and favorable mix were largely offset by higher manufacturing costs, keeping margin flat QoQ. \\
+\bottomrule
+\end{longtable}
+}
+
+The available segment evidence is a product split, not a segment-margin split.
+Micron's business-unit disclosures provide separate revenue and gross/operating
+margins by customer/end-market business unit, which are different from DRAM,
+NAND, and HBM product categories. The absence of disclosed HBM economics is why
+this report does not construct a segment-derived valuation.
+
+\section{Why can FY2028 revenue growth slow to about 13\% while margin remains high?}
+
+The approximately 13\% figure is the difference between a cited FY2028
+consensus revenue estimate of \$315.3bn and FY2027 consensus revenue of
+\$278.1bn. It is not Micron's annual FY2028 revenue guidance. Micron's Q1 FY2027
+prepared remarks instead state that it expects DRAM industry bit shipments to
+grow in the low-20\% range in calendar 2027 and 2028, NAND bit shipments in the
+low-to-mid-20\% range, and projected customer demand to exceed available supply
+in both years.
+
+Revenue growth can decelerate while margin remains high when the prior year
+contains an unusually large ASP reset and the next year has lower price growth,
+mix improvement, and cost offsets. Micron's Q1 FY2027 filing says higher ASPs
+and favorable mix were largely offset by higher manufacturing costs, leaving
+gross margin flat at 87\% QoQ. This is evidence for stable near-term margin,
+not proof of a permanent equilibrium.
+
+New fabs are a risk rather than an automatic immediate margin decline. The
+company's disclosed Marcy advanced-packaging investment supports HBM-family
+production beginning around calendar 2031; nearer-term expansions and start-up
+costs can pressure cost, while HBM's higher wafer intensity and supply
+constraints can support pricing. The opposing case is credible: export controls,
+data-center financing and regulation, weak consumer demand, NAND normalization,
+additional capacity, and competitors including SK hynix, Samsung, and Chinese
+DRAM supplier CXMT can reduce ASPs or share. Goldman Sachs' reported scenario
+grid places CY2028 non-SCA DRAM gross margin from 71.2\% to 88.0\%, illustrating
+that the eventual compression level is a scenario, not a known outcome.
+
+\section{Model scenarios: percentage change first}
+
+All rows use initial margin 81\%, current P/E 7x, and the user-supplied price
+of 760.19. ``Price at initial P/E'' holds 7x constant. ``Price at target P/E''
+changes the multiple as specified. Final price is secondary and rounded.
+
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{0.17\linewidth}p{0.25\linewidth}p{0.12\linewidth}p{0.12\linewidth}p{0.15\linewidth}@{}}
+\toprule
+Scenario & Revenue assumption & Revenue change & Profit change & Projected P/E at current price \\
+\midrule
+User bear & 30\% margin, units +20\%, target P/E 22x & -67.4\% & -87.9\% & 58.0x \\
+User bull, units & 87\% margin, units +20\%, target P/E 7x & +75.4\% & +88.4\% & 3.7x \\
+User bull, aggregate (4x) & 87\% margin, revenue +108\%, target P/E 4x & +108.0\% & +123.4\% & 3.1x \\
+User bull, aggregate (8x) & 87\% margin, revenue +108\%, target P/E 8x & +108.0\% & +123.4\% & 3.1x \\
+Consensus-input sensitivity & 86.92\% margin, revenue +108.81\%, target P/E 7.74x & +108.8\% & +124.8\% & 3.1x \\
+\bottomrule
+\end{longtable}
+}
+
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{0.27\linewidth}p{0.16\linewidth}p{0.20\linewidth}p{0.18\linewidth}@{}}
+\toprule
+Scenario & Target P/E & Price change at target P/E & Final price equivalent \\
+\midrule
+User bear & 22x & -62.1\% & 288.22 \\
+User bull, units & 7x & +88.4\% & 1,432.02 \\
+User bull, aggregate (4x) & 4x & +27.7\% & 970.47 \\
+User bull, aggregate (8x) & 8x & +155.3\% & 1,940.94 \\
+Consensus-input sensitivity & 7.74x & +148.6\% & 1,889.97 \\
+\bottomrule
+\end{longtable}
+}
+
+The consensus-input sensitivity is deliberately not presented as a reliable
+price target. The calculator maps gross-margin change directly to profit change;
+the analyst EPS and target-price methods include costs, tax, share count, and
+normalization that the calculator does not. For comparison, reported analyst
+targets include roughly +44.7\% to 1,100 (Goldman Sachs), +41.4\% to 1,075
+(JPMorgan), +44.7\% to 1,100 (UBS), and approximately 0\% to 760 (Bernstein),
+all measured from 760.19. The displayed consensus target of 1,394.58 implies
+about +83.5\% from 760.19. These are third-party published reports/aggregates,
+not recommendations by this report.
+
+\section{Portfolio strategy framework as of the stated date}
+
+The stated MU allocation is 2.93\% of the portfolio and the stated current
+total-portfolio gain is 16.89\%. Holding all other holdings constant and
+assuming no rebalancing, the approximate incremental portfolio return from MU
+is allocation multiplied by MU price change. This is a contribution calculation,
+not a recomputation of total portfolio return from original cost basis.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Scenario & MU price change & Approx. portfolio contribution \\
+\midrule
+User bear at 22x & -62.1\% & -1.82 percentage points \\
+User bull, units at 7x & +88.4\% & +2.59 percentage points \\
+User bull, aggregate at 4x & +27.7\% & +0.81 percentage points \\
+User bull, aggregate at 8x & +155.3\% & +4.55 percentage points \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+An evidence-based monitoring framework is more appropriate than a directional
+recommendation: watch DRAM and NAND bit shipments, ASP and cost commentary,
+HBM/strategic-customer-agreement coverage, capacity and yield ramps, Chinese
+and Korean competitive supply, and whether management maintains its view that
+customer demand exceeds available supply. A change in any of these can alter
+both profit and the P/E investors are willing to apply.
+
+\section{Sources}
+
+\begin{enumerate}
+\item \href{https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Fiscal-Fourth-Quarter-and-Full-Year-2026-Results/default.aspx}{Micron FY2026 full-year results}, annual revenue, gross margin, EPS, and business-unit disclosure.
+\item \href{https://s25.q4cdn.com/621799436/files/doc_financials/2027/q1/2027-Q1-10-Q.pdf}{Micron Q1 FY2027 Form 10-Q}, product revenue, ASP/bit-shipment drivers, business-unit revenue, and consolidated margin discussion.
+\item \href{https://s25.q4cdn.com/621799436/files/doc_financials/2027/q1/Q1FY27-Prepared-Remarks.pdf}{Micron Q1 FY2027 prepared remarks}, industry bit-growth outlook, supply-demand commentary, and manufacturing expansion timing.
+\item \href{https://stockanalysis.com/stocks/mu/forecast/}{StockAnalysis forecast page}, displaying S\&P Global Market Intelligence/TipRanks FY2027 consensus revenue, gross margin, EPS, and estimate ranges; accessed December 24, 2026.
+\item \href{https://www.xxquant.com/en/institution/institutional-research/c9a223c52609180db1a0d6b5719b85e3}{Reported Goldman Sachs scenario summary}, revenue, margin, demand, valuation, and scenario sensitivities; secondary republication.
+\item \href{https://www.aastocks.com/en/(Z('ontesting='zzzzz%609769455815%60'))/mobile/News.aspx?NewsID=NOW.1560393&NewsSource=HK6&NewsType=}{Reported UBS scenario summary}, FY2027/2028 operational assumptions and target-price method; secondary republication.
+\item \href{https://finance.yahoo.com/markets/stocks/articles/half-volume-fiscal-2028-already-165031889.html}{FY2028 consensus and capacity discussion}, including revenue/EPS consensus and Omdia price-risk reporting; secondary journalism.
+\end{enumerate}
+
+\end{document}

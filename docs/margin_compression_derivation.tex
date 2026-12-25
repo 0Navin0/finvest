@@ -26,9 +26,19 @@ margin change into:
     \item a simulated future share-price change at a chosen future target P/E.
 \end{enumerate}
 
-The implementation of this model is the Python function
-\texttt{calculate\_margin\_compression} in
-\texttt{forward\_pe\_calculator.py}.
+The canonical implementation is the Python function:
+\begin{center}
+\path{analyze_margin_compression}
+\end{center}
+The earlier \path{calculate_margin_compression} function remains only as a
+compatibility wrapper.
+
+For its primary scenario, the user supplies or accepts defaults for the initial
+margin $m_0$, target margin $m_1$, current P/E $PE_0$, future target P/E, and
+margin of safety. The model derives revenue, operating-profit, projected-P/E,
+and price changes from those inputs. It does not require the user to provide an
+absolute revenue, cost, earnings, or share-price value because those scales
+cancel in the ratios below.
 
 \section{Assumptions and notation}
 
@@ -36,7 +46,8 @@ Let $q$ be the number of chips sold per period and $c$ the manufacturing cost
 per chip. Both $q$ and $c$ are held fixed. Let $m_0$ be the initial gross-margin
 fraction and $m_1$ the projected gross-margin fraction; for example, 87\% is
 written as $m_0=0.87$. Let $p_0$ and $p_1$ denote selling price per chip before
-and after the margin change.
+and after the margin change. The margin values are the known scenario inputs;
+$q$, $c$, $p_0$, and $p_1$ are explanatory variables, not user inputs.
 
 Revenue, production cost, and gross profit in either state $i \in \{0,1\}$ are
 \begin{align}
@@ -53,9 +64,31 @@ It therefore excludes R\&D, SG\&A, interest, tax, and all other items between
 gross profit and earnings. Those exclusions make this a scenario comparison,
 not a full financial forecast.
 
+\subsection{Reporting the assumed margin change}
+
+Whenever the implementation receives the user-supplied initial and target
+margins, it returns both values and reports their difference in two forms. The
+first is the percentage-point change, which is normally the clearest
+description when the margins themselves are stated as percentages:
+\begin{equation}
+    \Delta m_{\mathrm{pp}}=(m_1-m_0)\times100.
+\end{equation}
+The second is the relative percentage change in the margin:
+\begin{equation}
+    \Delta m_{\mathrm{relative}}\%
+    =\left(\frac{m_1}{m_0}-1\right)\times100.
+\end{equation}
+For an assumed change from 87\% to 75\%, these are $-12$ percentage points and
+approximately $-13.79\%$, respectively. In the Python results they are named
+\path{margin_change_percentage_points} and \path{margin_change_percent}.
+They identify the exact margin movement used when interpreting the resulting
+revenue, profit, P/E, or price percentage changes.
+
 \section{From margin to revenue}
 
-Gross margin is defined by
+This section uses the known initial and target margins $m_0$ and $m_1$ to derive
+the revenue change. Unit volume $q$ and unit cost $c$ remain fixed assumptions,
+not inputs that the user must estimate. Gross margin is defined by
 \begin{equation}
     m_i=\frac{R_i-C_i}{R_i}=1-\frac{c}{p_i}.
 \end{equation}
@@ -73,15 +106,93 @@ The unknown scale $qc$ appears in both states and cancels in the revenue ratio:
 \end{equation}
 Thus the revenue percentage change is
 \begin{equation}
-    \Delta R\% = \left(\frac{1-m_0}{1-m_1}-1\right)\times100.
+    \Delta R\%
+    =\left(\frac{1-m_0}{1-m_f}-1\right)\times100
+    =\frac{m_f-m_i}{1-m_f}\times100
+    =\frac{\Delta m}{1-m_f}\times100,
 \end{equation}
+where $m_i=m_0$ is the initial margin, $m_f=m_1$ is the final margin, and
+$\Delta m=m_f-m_i$ is the signed margin change. A margin decline therefore
+produces a negative $\Delta m$, while a margin increase produces a positive
+$\Delta m$. This convention matches the signed output field
+\path{margin_change_percentage_points}.
 
 \section{From margin to operating profit}
 
-Because operating profit equals gross profit in this model,
+The known margins $m_0$ and $m_1$, together with the fixed $q$ and $c$
+assumptions, determine the operating-profit ratio. Because operating profit
+equals gross profit in this model,
 \begin{equation}
     OP_i=R_i m_i=q c\frac{m_i}{1-m_i}.
 \end{equation}
+
+\section{Two revenue scenarios and the canonical interface}
+
+The canonical function does not combine an assumed unit-volume path with an
+independently supplied revenue path. The user selects one of two scenarios,
+identified by the returned \path{scenario} value. In both cases, $m_i$, $m_f$,
+and the known starting P/E $PE_i$ are inputs. The function returns revenue and
+operating-profit indices, projected P/E at the current price, and price changes
+at the initial and optional target P/E.
+
+\subsection{Unit-based scenario}
+
+When the user supplies a unit-sales change $u$, expressed as a fraction, the
+model retains fixed per-unit production cost $c$. The implied selling-price
+ratio is already determined by the two supplied margins:
+\begin{equation}
+    \frac{p_f}{p_i}=\frac{1-m_i}{1-m_f}.
+\end{equation}
+Since $q_f=q_i(1+u)$, the derived revenue and operating-profit ratios are
+\begin{align}
+    \frac{R_f}{R_i}
+    &= (1+u)\frac{1-m_i}{1-m_f}, \\
+    \frac{OP_f}{OP_i}
+    &= (1+u)\frac{m_f}{1-m_f}\frac{1-m_i}{m_i}.
+\end{align}
+Setting $u=0$ produces the \path{fixed_units} scenario: it is the original
+margin-compression calculation with unchanged units. Supplying a value for $u$
+produces the \path{unit_sales_change} scenario. This is the physically
+consistent case because unit volume, selling price, revenue, and fixed per-unit
+cost remain connected.
+
+\subsection{Aggregate-revenue scenario}
+
+Alternatively, the user can supply aggregate revenue growth $g$ directly. This
+is the aggregate-revenue scenario. The input replaces the unit-volume and
+selling-price derivation, so neither unit change nor implied selling-price
+change is reported. Given the supplied revenue ratio
+$R_f/R_i=1+g$, the model derives the profit ratio from the supplied margins:
+\begin{equation}
+    \frac{OP_f}{OP_i}=(1+g)\frac{m_f}{m_i}.
+\end{equation}
+This is an intentionally aggregate sensitivity analysis. It is useful when a
+user has an external revenue forecast, but it must not be interpreted as a
+per-unit-cost derivation. The function rejects simultaneous unit and aggregate
+revenue inputs because they describe alternative assumptions. The returned
+scenario label is \path{aggregate_revenue_change}.
+
+\subsection{Valuation views returned for either scenario}
+
+Let $f_{OP}=OP_f/OP_i$ be the derived profit ratio from the selected scenario.
+The user supplies the known current P/E $PE_i$, which defaults to 5. At the
+unchanged current share price, the projected P/E is
+\begin{equation}
+    PE_{\mathrm{projected\ at\ current\ price}}=\frac{PE_i}{f_{OP}}.
+\end{equation}
+This is one extreme: the price is held fixed and the P/E absorbs the earnings
+change. The other extreme holds the known initial P/E fixed, so price changes
+in proportion to operating profit:
+\begin{equation}
+    \Delta S_{\mathrm{at\ initial\ PE}}\%=(f_{OP}-1)\times100.
+\end{equation}
+If the user also supplies a target P/E $PE_t$, the third valuation outcome is
+\begin{equation}
+    \Delta S_{\mathrm{at\ target\ PE}}\%
+    =\left(f_{OP}\frac{PE_t}{PE_i}-1\right)\times100.
+\end{equation}
+Thus a target P/E changes only the price valuation; it does not alter the
+derived projected P/E or the underlying revenue and profit calculations.
 Again, $qc$ cancels when comparing the two states:
 \begin{equation}
     f_{OP}=\frac{OP_1}{OP_0}
@@ -95,22 +206,149 @@ The operating-profit percentage change is consequently
 \section{Projected P/E at today's price}
 
 Let $S_0$ be the current share price, $E_0$ current earnings per share, and
-$PE_0=S_0/E_0$ the current P/E. With a constant share count and the model's
-profit assumption, earnings change by the same factor as operating profit:
+$PE_0=S_0/E_0$ the current P/E. The current P/E $PE_0$ is known or supplied by
+the user (and defaults to 5 in the implementation); $S_0$ and $E_0$ need not be
+provided individually. With a constant share count and the model's profit
+assumption, earnings change by the derived operating-profit factor:
 \begin{equation}
     E_1=f_{OP}E_0.
 \end{equation}
-The projected P/E keeps the share price at $S_0$ while replacing current
-earnings with projected earnings:
+The projected P/E keeps the known current share price at $S_0$ while replacing
+current earnings with derived projected earnings. It is written in terms of
+$PE_0$ because $PE_0=S_0/E_0$ is the available baseline ratio:
 \begin{equation}
     PE_{\mathrm{projected}}=\frac{S_0}{E_1}
     =\frac{PE_0}{f_{OP}}.
 \end{equation}
 
+\section{Revenue growth required to offset a margin fall at the same P/E}
+
+The fixed-volume calculation above answers what happens when the selling price
+per chip changes while both unit volume and unit cost stay fixed. The calculator
+also supports a different question: how much revenue must grow to offset a
+margin decline, so that the share price is unchanged if the P/E remains the
+same? In this scenario, projected revenue is an input rather than a consequence
+of fixed unit volume and fixed per-chip cost. It may, for example, reflect a
+separate volume-growth forecast.
+
+The user supplies the known initial margin $m_0$ and target margin $m_1$. They
+can either ask the model to derive the required growth $g$, or supply $g$ to
+calculate the resulting same-P/E price change. No P/E level is required because
+the P/E is explicitly assumed unchanged and cancels from the comparison.
+
+Let $R_0$ and $R_1$ be current and projected revenue, respectively, and let
+$g$ be projected revenue growth expressed as a fraction. Then
+\begin{equation}
+    R_1=R_0(1+g).
+\end{equation}
+As elsewhere in this calculator, the single margin measure is used as the
+profit margin and operating profit is treated as earnings before any omitted
+expenses, taxes, or share-count changes. Therefore,
+\begin{align}
+    E_0 &\propto R_0m_0, \\
+    E_1 &\propto R_1m_1.
+\end{align}
+The proportionality constant, the revenue scale $R_0$, and the number of
+shares cancel in the earnings ratio:
+\begin{equation}
+    f_E=\frac{E_1}{E_0}
+    =\frac{R_0(1+g)m_1}{R_0m_0}
+    =(1+g)\frac{m_1}{m_0}.
+\end{equation}
+
+If the P/E is unchanged, $PE_1=PE_0$, then $S_1=PE_1E_1$ and
+$S_0=PE_0E_0$. Consequently, the current P/E also cancels:
+\begin{equation}
+    \frac{S_1}{S_0}=\frac{E_1}{E_0}
+    =(1+g)\frac{m_1}{m_0}.
+\end{equation}
+Thus the same-P/E share-price percentage change is
+\begin{equation}
+    \Delta S\%=\left((1+g)\frac{m_1}{m_0}-1\right)\times100.
+\end{equation}
+
+To hold the share price unchanged, set $S_1/S_0=1$. Solving for the required
+revenue-growth fraction gives
+\begin{equation}
+    g_{\mathrm{required}}=\frac{m_0}{m_1}-1,
+\end{equation}
+or, as a percentage,
+\begin{equation}
+    \Delta R_{\mathrm{required}}\%
+    =\left(\frac{m_0}{m_1}-1\right)\times100.
+\end{equation}
+For example, a margin decline from 87\% to 75\% requires
+$(0.87/0.75-1)\times100=16\%$ revenue growth to keep the price unchanged at
+the same P/E. If revenue instead grows 10\%, the same-P/E price change is
+$((1.10)(0.75/0.87)-1)\times100\approx-5.17\%$.
+
+The implementation exposes this pair of inverse aggregate-revenue questions
+through:
+\begin{center}
+\path{calculate_required_revenue_increase}
+
+\path{calculate_price_change_from_revenue_growth}
+\end{center}
+Passing \path{revenue_growth_percent} to
+\path{calculate_margin_compression} also returns the same-P/E price change
+alongside the original fixed-volume calculation. Margins must be strictly
+between 0\% and 100\%; revenue growth must be greater than $-100\%$, because
+zero or negative revenue has no valid ratio in this model.
+
+\section{Fixed-margin revenue change and price movement}
+
+This third scenario isolates revenue growth or contraction while holding the
+margin unchanged. Let the fixed margin be $m$, and retain the definition
+$R_1=R_0(1+g)$. The user supplies the revenue-change fraction $g$; the absolute
+revenue $R_0$ and the fixed margin level $m$ need not be supplied because both
+cancel. Earnings in the two periods are proportional to
+\begin{align}
+    E_0 &\propto R_0m, \\
+    E_1 &\propto R_1m=R_0(1+g)m.
+\end{align}
+The unknown revenue scale and the fixed margin cancel:
+\begin{equation}
+    \frac{E_1}{E_0}=1+g.
+\end{equation}
+
+When the P/E remains unchanged, share price changes by this same factor.
+Therefore, unlike the margin-offset scenario, the same-P/E price percentage
+change is simply the revenue percentage change:
+\begin{equation}
+    \Delta S_{\mathrm{same\ PE}}\%=g\times100.
+\end{equation}
+For example, 10\% revenue growth with fixed margin implies a 10\% price
+increase when the P/E is unchanged.
+
+The user may instead specify a target P/E. Let $PE_0$ be the known current P/E
+(default 5) and $PE_1$ the user-supplied target P/E. Since $S_i=PE_iE_i$, the
+price ratio includes both the revenue-driven earnings factor and the
+valuation-multiple factor:
+\begin{equation}
+    \frac{S_1}{S_0}
+    =\frac{PE_1}{PE_0}\frac{E_1}{E_0}
+    =(1+g)\frac{PE_1}{PE_0}.
+\end{equation}
+The target-P/E price percentage change is thus
+\begin{equation}
+    \Delta S_{\mathrm{target\ PE}}\%
+    =\left((1+g)\frac{PE_1}{PE_0}-1\right)\times100.
+\end{equation}
+With 10\% revenue growth, $PE_0=5$, and $PE_1=6$, this gives
+$((1.10)(6/5)-1)\times100=32\%$. The implementation is
+\path{calculate_fixed_margin_revenue_price_change}; it always returns the
+same-P/E result and additionally returns the target-P/E result when the target
+P/E is provided. The current P/E defaults to 5 in the implementation. Revenue
+change must be greater than $-100\%$, and all supplied P/E values must be
+strictly positive.
+
 \section{Future valuation and simulated price change}
 
-Let $PE_{\mathrm{target}}$ be the future target P/E chosen by the user. The
-simulated future price is
+The user supplies the known current P/E $PE_0$, the future target P/E
+$PE_{\mathrm{target}}$, and the margin-of-safety threshold used for the final
+screening label. The derived projected P/E from the earlier section is the
+earnings-adjusted baseline for this valuation comparison. The simulated future
+price is
 \begin{equation}
     S_1=PE_{\mathrm{target}}E_1.
 \end{equation}
@@ -127,8 +365,18 @@ The simulated price change is therefore
 \end{equation}
 
 The current implementation uses $PE_{\mathrm{target}}=20$ by default. It
-labels the scenario \texttt{buy} when $\Delta S\%$ is at least the user-selected
-margin of safety (10\% by default); otherwise it labels it \texttt{sell}. This
-is a simple screening rule, not a recommendation or a prediction.
+labels the scenario \texttt{buy} when the derived $\Delta S\%$ is at least the
+user-selected margin of safety (10\% by default); otherwise it labels it
+\texttt{sell}. This is a simple screening rule, not a recommendation or a
+prediction.
+
+\section{Implementation checks}
+
+The automated tests verify the original margin-compression examples, the 87\%
+to 75\% offset requirement of 16\%, the approximately $-5.17\%$ same-P/E
+price result for 10\% revenue growth, and the identity that the required growth
+produces a zero price change. They also verify that fixed-margin revenue change
+equals same-P/E price change, that the 10\%/5/6 target-P/E example produces
+32\%, and input validation at invalid margin, revenue, and P/E boundaries.
 
 \end{document}
